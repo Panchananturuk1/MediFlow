@@ -1,0 +1,49 @@
+# Android / Gradle
+.gradle/
+**/.gradle/
+.kotlin/
+**/.kotlin/
+**/build/
+/build
+/app/build
+local.properties
+*.iml
+.idea/
+.cxx/
+.externalNativeBuild
+captures/
+*.apk
+*.aab
+*.ap_
+*.idsig
+*.keystore
+*.jks
+keystore.properties
+
+# Expo / React Native / Next.js leftovers (must never be committed)
+/apps/
+/apps/**
+apps/api/
+apps/mobile/
+apps/api/node_modules/
+apps/mobile/node_modules/
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+.expo/
+**/.expo/
+dist/
+.turbo/
+.vercel/
+web-build/
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log

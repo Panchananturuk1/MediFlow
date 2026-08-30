@@ -1,0 +1,20 @@
+{
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/.next": true,
+    "**/.expo": true,
+    "**/.gradle": true,
+    "**/.kotlin": true,
+    "**/build": true,
+    "apps": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.next": true,
+    "**/.expo": true,
+    "**/.gradle": true,
+    "**/build": true,
+    "apps": true
+  },
+  "git.ignored": true
+}
