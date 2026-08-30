@@ -16,7 +16,7 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         vectorDrawables.useSupportLibrary = true
-        buildConfigField("String", "API_BASE_URL", "\"https://api.mediflow.local\"")
+        buildConfigField("String", "API_BASE_URL", "\"https://medi-flow-beta.vercel.app\"")
     }
 
     buildTypes {

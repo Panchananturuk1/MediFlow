@@ -1,20 +1,31 @@
 # MediFlow
 
-Native Android healthcare app. Kotlin, Gradle, Jetpack Compose, Material 3, Navigation Compose, Retrofit/OkHttp — the same stack as `freshcart-app/android`.
+Native Android healthcare app plus a Vercel API backed by Neon Postgres.
 
-There is no web app in this repo. Phase 1 is doctor discovery, booking, and a local appointment store.
+The Android app (Kotlin, Jetpack Compose) is the patient/doctor client. The `api/` folder is a Next.js App Router service that Vercel hosts. There is no consumer website.
 
-## Open in Android Studio
+## Android
 
-1. Open this folder (`MediFlow`) as a Gradle project.
-2. Wait for the Gradle sync.
-3. Run the `app` configuration on an emulator or device (min SDK 26).
-
-Or from a terminal:
+Open this folder in Android Studio as a Gradle project, then run the `app` configuration (min SDK 26).
 
 ```bash
 .\gradlew.bat :app:installDebug
 ```
+
+The app talks to `https://medi-flow-beta.vercel.app`.
+
+## API
+
+```bash
+cd api
+npm install
+# copy .env.example to .env.local and fill DATABASE_URL + JWT_SECRET
+npm run db:push
+npm run db:seed
+npm run dev
+```
+
+Vercel must build from the `api` directory (Project Settings → Root Directory = `api`). Add `JWT_SECRET` there; Neon already injects `DATABASE_URL`.
 
 ## Demo accounts
 
@@ -25,17 +36,10 @@ Password: `DemoPass@123`
 
 ## Stack
 
-- Android Gradle Plugin 8.7.3
-- Kotlin 2.0.21
-- Gradle 8.12
-- Compose BOM 2024.12.01
-- Navigation Compose
-- Retrofit + OkHttp + kotlinx.serialization
-- Coil
-- AndroidX SplashScreen
+Android: AGP 8.7.3, Kotlin 2.0.21, Gradle 8.12, Compose BOM 2024.12.01, Navigation Compose, Retrofit, Coil.
 
-`Network.kt` already defines the API client for a future backend. Until that exists, `MediFlowRepository` serves local seed doctors and persists appointments on the device.
+API: Next.js, Drizzle ORM, Neon Postgres, JWT sessions.
 
 ## What is not built yet
 
-Live video (Daily/Agora), prescriptions, pharmacy, lab reports, and an admin console. Those stay out of the way of the consultation booking flow.
+Live video (Daily/Agora), prescriptions, pharmacy, lab reports, and an admin console.

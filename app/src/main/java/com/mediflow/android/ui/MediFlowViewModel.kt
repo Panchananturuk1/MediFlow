@@ -52,19 +52,28 @@ class MediFlowViewModel(private val repository: MediFlowRepository) : ViewModel(
     }
 
     fun refresh() {
+        viewModelScope.launch {
+            runCatching { repository.hydrate() }
+            publish()
+            reloadSlots()
+        }
+    }
+
+    private fun publish(extra: MediFlowUiState.() -> MediFlowUiState = { this }) {
         _state.update {
-            it.copy(
-                ready = true,
-                seenOnboarding = repository.seenOnboarding(),
-                user = repository.readUser(),
-                profile = repository.readProfile(),
-                specializations = repository.specializations(),
-                allDoctors = repository.doctors(),
-                doctors = repository.searchDoctors(it.query, it.selectedSpec, it.onlineOnly),
-                appointments = repository.readAppointments(),
+            extra(
+                it.copy(
+                    ready = true,
+                    seenOnboarding = repository.seenOnboarding(),
+                    user = repository.readUser(),
+                    profile = repository.readProfile(),
+                    specializations = repository.specializations(),
+                    allDoctors = repository.doctors(),
+                    doctors = repository.searchDoctors(it.query, it.selectedSpec, it.onlineOnly),
+                    appointments = repository.readAppointments(),
+                ),
             )
         }
-        reloadSlots()
     }
 
     fun finishOnboarding() {
@@ -121,8 +130,13 @@ class MediFlowViewModel(private val repository: MediFlowRepository) : ViewModel(
 
     private fun reloadSlots() {
         val id = _state.value.bookingDoctorId ?: return
-        val doctor = repository.doctor(id) ?: return
-        _state.update { it.copy(slots = repository.slotsFor(doctor, it.selectedDateMillis)) }
+        viewModelScope.launch {
+            runCatching { repository.slotsFor(id, _state.value.selectedDateMillis) }
+                .onSuccess { slots -> _state.update { it.copy(slots = slots) } }
+                .onFailure { error ->
+                    _state.update { it.copy(slots = emptyList(), error = error.message) }
+                }
+        }
     }
 
     fun bookAndPay(doctorId: String, onDone: (String) -> Unit) {
@@ -145,20 +159,34 @@ class MediFlowViewModel(private val repository: MediFlowRepository) : ViewModel(
     }
 
     fun cancel(id: String) {
-        repository.cancel(id)
-        refresh()
-        _state.update { it.copy(notice = "Appointment cancelled") }
+        viewModelScope.launch {
+            runCatching { repository.cancel(id) }
+                .onSuccess {
+                    refresh()
+                    _state.update { it.copy(notice = "Appointment cancelled") }
+                }
+                .onFailure { error ->
+                    _state.update { it.copy(error = error.message ?: "Could not cancel appointment.") }
+                }
+        }
     }
 
     fun saveProfile(bloodGroup: String, allergies: String, city: String) {
-        repository.persistProfile(HealthProfile(bloodGroup, allergies, city))
-        refresh()
-        _state.update { it.copy(notice = "Profile saved") }
+        viewModelScope.launch {
+            runCatching { repository.saveProfile(HealthProfile(bloodGroup, allergies, city)) }
+                .onSuccess {
+                    refresh()
+                    _state.update { it.copy(notice = "Profile saved") }
+                }
+                .onFailure { error ->
+                    _state.update { it.copy(error = error.message ?: "Could not save profile.") }
+                }
+        }
     }
 
     fun consumeMessages() = _state.update { it.copy(error = null, notice = null) }
 
-    private fun runAuth(block: () -> SessionUser) {
+    private fun runAuth(block: suspend () -> SessionUser) {
         viewModelScope.launch {
             _state.update { it.copy(busy = true, error = null) }
             runCatching { block() }
